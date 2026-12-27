@@ -9,7 +9,11 @@ import { describe, it } from "node:test";
    「基名--」以模板插值形式出现，两者都命不中才算孤儿。
    首轮扫描曾把 5 个动态修饰符误报为孤儿，本测试把这条区分规则固化。 */
 
-const CSS_FILES = ["src/studio-relaunch.css", "src/index.css"];
+const CSS_FILES = [
+  "src/studio-relaunch.css",
+  "src/index.css",
+  "src/components/common/arrow-trial.css",
+];
 
 function walk(dir: string): string[] {
   const out: string[] = [];

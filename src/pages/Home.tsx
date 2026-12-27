@@ -2,6 +2,7 @@ import { motion } from "framer-motion";
 import { ArrowDown, ArrowRight, ArrowUpRight, Play } from "lucide-react";
 import { useState } from "react";
 import { Link } from "react-router";
+import { ArrowTrial } from "@/components/common/ArrowTrial";
 import { GameFeatureRow } from "@/components/common/GameFeatureRow";
 import { NoteCard } from "@/components/common/NoteCard";
 import { JsonLd } from "@/components/seo/JsonLd";
@@ -21,7 +22,10 @@ export default function Home() {
   const games = getGamesByNewest();
   const featuredGames = games.slice(0, 3);
   const notes = getPostsByNewest().slice(0, 2);
-  const [activeIndex, setActiveIndex] = useState(0);
+  const trialIndex = featuredGames.findIndex((game) => game.slug === "arrow-out");
+  const [activeIndex, setActiveIndex] = useState(Math.max(trialIndex, 0));
+  const [artwork, setArtwork] = useState(false);
+  const trial = trialIndex >= 0 && activeIndex === trialIndex && !artwork;
   const activeGame = featuredGames[activeIndex] ?? featuredGames[0];
 
   return (
@@ -34,25 +38,30 @@ export default function Home() {
       <JsonLd schema={ORGANIZATION_SCHEMA} />
       <JsonLd schema={WEBSITE_SCHEMA} />
 
-      <section className="studio-hero" aria-labelledby="studio-hero-title">
+      <section
+        className="studio-hero"
+        data-playable={trial || undefined}
+        aria-labelledby="studio-hero-title"
+      >
         <div className="studio-shell studio-hero__topline">
           <span>Independent puzzle studio</span>
           <span>Made for the in-between</span>
-          <span>Est. in play / {String(GAMES.length).padStart(2, "0")} games</span>
+          <span>{String(GAMES.length).padStart(2, "0")} games on Android</span>
         </div>
         <div className="studio-shell studio-hero__grid">
           <div className="studio-hero__copy">
             <p className="studio-kicker">
-              <span className="studio-kicker__dot" /> A softer kind of screen time
+              <span className="studio-kicker__dot" />{" "}
+              {trial ? "Arrow Out · Web puzzle" : "A softer kind of screen time"}
             </p>
             <h1 id="studio-hero-title">
-              Make room
-              <br />
+              Make room <br />
               for <em>play.</em>
             </h1>
             <p className="studio-hero__intro">
-              Tactile puzzle games for Android — clear rules, readable boards, and levels made by
-              hand. Free to install, playable offline, and calm by design.
+              {trial
+                ? "Send each arrow off the board. Start with a clear path and work your way in. No timer, no download."
+                : "Handmade puzzles for Android. Play offline, take your time, and pick up where you left off."}
             </p>
             <div className="studio-hero__actions">
               <Link to="/games" className="studio-action studio-action--dark">
@@ -64,35 +73,55 @@ export default function Home() {
             </div>
           </div>
 
-          <div
-            className={`studio-hero__stage studio-hero__stage--${TONES[activeGame.slug] ?? "mahjong"}`}
-          >
-            <div className="studio-hero__orbit studio-hero__orbit--one" aria-hidden="true" />
-            <div className="studio-hero__orbit studio-hero__orbit--two" aria-hidden="true" />
-            <span className="studio-hero__stage-label">GAME ARTWORK / 0{activeIndex + 1}</span>
-            <div className="studio-hero__poster">
-              <img src={activeGame.image} alt={`${activeGame.title} key art`} />
+          {trialIndex >= 0 && (
+            <div hidden={!trial} className="studio-trial-frame">
+              <ArrowTrial
+                store={featuredGames[trialIndex].googlePlayUrl}
+                artwork={() => setArtwork(true)}
+              />
             </div>
-            <div className="studio-hero__stage-bottom" aria-live="polite">
-              <div>
-                <span>Now showing</span>
-                <strong>{activeGame.title}</strong>
+          )}
+          {!trial && (
+            <div
+              className={`studio-hero__stage studio-hero__stage--${TONES[activeGame.slug] ?? "mahjong"}`}
+            >
+              <div className="studio-hero__orbit studio-hero__orbit--one" aria-hidden="true" />
+              <div className="studio-hero__orbit studio-hero__orbit--two" aria-hidden="true" />
+              <span className="studio-hero__stage-label">GAME ARTWORK / 0{activeIndex + 1}</span>
+              <div className="studio-hero__poster">
+                <img src={activeGame.image} alt={`${activeGame.title} key art`} />
               </div>
-              <div className="studio-hero__stage-actions">
-                <a
-                  href={activeGame.googlePlayUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label={`Get ${activeGame.title} on Google Play`}
-                >
-                  <Play size={20} aria-hidden="true" />
-                </a>
-                <Link to={`/games/${activeGame.slug}`} aria-label={`Explore ${activeGame.title}`}>
-                  <ArrowUpRight size={22} aria-hidden="true" />
-                </Link>
+              <div className="studio-hero__stage-bottom" aria-live="polite">
+                <div>
+                  {activeIndex === trialIndex ? (
+                    <button
+                      className="studio-trial-return"
+                      type="button"
+                      onClick={() => setArtwork(false)}
+                    >
+                      Play puzzle →
+                    </button>
+                  ) : (
+                    <span>Now showing</span>
+                  )}
+                  <strong>{activeGame.title}</strong>
+                </div>
+                <div className="studio-hero__stage-actions">
+                  <a
+                    href={activeGame.googlePlayUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={`Get ${activeGame.title} on Google Play`}
+                  >
+                    <Play size={20} aria-hidden="true" />
+                  </a>
+                  <Link to={`/games/${activeGame.slug}`} aria-label={`Explore ${activeGame.title}`}>
+                    <ArrowUpRight size={22} aria-hidden="true" />
+                  </Link>
+                </div>
               </div>
             </div>
-          </div>
+          )}
         </div>
         <div className="studio-shell studio-hero__rail">
           <div className="studio-hero__selectors" aria-label="Choose a featured game">
@@ -102,7 +131,10 @@ export default function Home() {
                 type="button"
                 className={index === activeIndex ? "is-current" : ""}
                 aria-pressed={index === activeIndex}
-                onClick={() => setActiveIndex(index)}
+                onClick={() => {
+                  setActiveIndex(index);
+                  setArtwork(false);
+                }}
               >
                 <span>0{index + 1}</span>
                 <span>{game.title}</span>
