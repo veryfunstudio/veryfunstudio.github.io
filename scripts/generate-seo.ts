@@ -4,6 +4,7 @@ import { fileURLToPath } from "node:url";
 import {
   agentFriendly404,
   canonicalRoutes,
+  contentUpdatedDate,
   llmsFullTxt,
   llmsTxt,
   markdownForRoute,
@@ -14,7 +15,7 @@ import {
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const outDir = resolve(__dirname, "..", "build", "client");
-const today = new Date().toISOString().split("T")[0];
+const today = contentUpdatedDate();
 
 function write(file: string, content: string) {
   const target = resolve(outDir, file);

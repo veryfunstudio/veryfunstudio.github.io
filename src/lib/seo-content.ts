@@ -27,6 +27,11 @@ export function canonicalRoutes(): CanonicalRoute[] {
   ];
 }
 
+export function contentUpdatedDate() {
+  const dates = [...GAMES.map((p) => p.releaseDate), ...BLOG_POSTS.map((p) => p.date)];
+  return dates.sort().at(-1) ?? "";
+}
+
 export function robotsTxt() {
   return `# Search engines
 User-agent: *

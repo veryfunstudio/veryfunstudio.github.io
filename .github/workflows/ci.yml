@@ -1,6 +1,8 @@
 name: CI
 
 on:
+  schedule:
+    - cron: '48 3 1 * *'
   push:
     branches:
       - main
@@ -38,9 +40,6 @@ jobs:
           filters: |
             code:
               - '**'
-              - '!**/*.md'
-              - '!docs/**'
-              - '!LICENSE'
       - id: decide
         run: |
           if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
