@@ -1,1 +1,0 @@
-import{gt as e,t,vt as n}from"./jsx-runtime-CY8bg-d-.js";var r=n(e(),1),i=t(),a=r.memo(({schema:e})=>i.jsx(`script`,{type:`application/ld+json`,children:JSON.stringify(e)}));export{a as t};
